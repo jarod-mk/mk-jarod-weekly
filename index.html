@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f7f3ec">
+    <title>주간일정표</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Weekly Planner</p>
+          <h1 id="plannerTitle" contenteditable="true" spellcheck="false">나의 주간일정표</h1>
+          <p id="weekLabel" class="week-label"></p>
+        </div>
+        <div class="top-actions">
+          <button class="text-btn" id="syncBtn">로그인</button>
+          <button class="icon-btn" id="prevWeek" title="이전 주" aria-label="이전 주">
+            <span aria-hidden="true">‹</span>
+          </button>
+          <button class="text-btn" id="todayBtn">이번 주</button>
+          <button class="icon-btn" id="nextWeek" title="다음 주" aria-label="다음 주">
+            <span aria-hidden="true">›</span>
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section class="summary-band" aria-label="이번 주 요약">
+          <div>
+            <span class="summary-label">완료율</span>
+            <strong id="completionRate">0%</strong>
+          </div>
+          <div>
+            <span class="summary-label">일정</span>
+            <strong id="eventCount">0개</strong>
+          </div>
+          <div>
+            <span class="summary-label">오늘</span>
+            <strong id="todayCount">0개</strong>
+          </div>
+        </section>
+
+        <nav class="mode-tabs" aria-label="보기 방식">
+          <button id="simpleMode" class="active">간단 보기</button>
+          <button id="timeMode">시간표 보기</button>
+          <button id="focusMode">오늘</button>
+        </nav>
+
+        <section class="toolbar" aria-label="도구">
+          <button class="tool-btn primary" id="addEventBtn">
+            <span aria-hidden="true">＋</span>
+            일정 추가
+          </button>
+          <button class="tool-btn" id="autoPlanBtn">
+            <span aria-hidden="true">✦</span>
+            자동 배치
+          </button>
+          <button class="tool-btn" id="printBtn">
+            <span aria-hidden="true">⎙</span>
+            PDF/인쇄
+          </button>
+        </section>
+
+        <section class="sync-panel" id="syncPanel" aria-live="polite">
+          <span id="syncStatus">이 기기에 저장 중</span>
+        </section>
+
+        <section id="simpleView" class="planner-view"></section>
+        <section id="timeView" class="planner-view hidden"></section>
+        <section id="focusView" class="planner-view hidden"></section>
+
+        <section class="notes-area">
+          <div class="note-block">
+            <label for="goalInput">이번 주 목표</label>
+            <textarea id="goalInput" placeholder="이번 주에 꼭 이루고 싶은 목표를 적어보세요."></textarea>
+          </div>
+          <div class="note-block">
+            <label for="noteInput">NOTE</label>
+            <textarea id="noteInput" placeholder="중요 메모, 다음 주로 넘길 일, 회고를 적어보세요."></textarea>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <button class="floating-add" id="floatingAdd" aria-label="일정 추가">＋</button>
+
+    <dialog id="eventDialog" class="event-dialog">
+      <form method="dialog" id="eventForm">
+        <header class="dialog-head">
+          <h2 id="dialogTitle">일정 추가</h2>
+          <button class="icon-btn" value="cancel" aria-label="닫기">×</button>
+        </header>
+
+        <input type="hidden" id="eventId">
+        <div class="field">
+          <label for="eventTitle">제목</label>
+          <input id="eventTitle" required maxlength="50" placeholder="예: 영어 단어 암기">
+        </div>
+
+        <div class="grid-two">
+          <div class="field">
+            <label for="eventDay">요일</label>
+            <select id="eventDay"></select>
+          </div>
+          <div class="field">
+            <label for="eventCategory">분류</label>
+            <select id="eventCategory"></select>
+          </div>
+        </div>
+
+        <div class="grid-two">
+          <div class="field">
+            <label for="startTime">시작</label>
+            <input id="startTime" type="time" value="09:00">
+          </div>
+          <div class="field">
+            <label for="endTime">종료</label>
+            <input id="endTime" type="time" value="10:00">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="eventMemo">메모</label>
+          <textarea id="eventMemo" rows="3" placeholder="준비물이나 세부 내용을 적어두세요."></textarea>
+        </div>
+
+        <div class="check-row">
+          <label><input id="eventDone" type="checkbox"> 완료</label>
+          <label><input id="eventRepeat" type="checkbox"> 매주 반복</label>
+          <label><input id="eventNotify" type="checkbox"> 시작 전 알림</label>
+        </div>
+
+        <footer class="dialog-actions">
+          <button type="button" class="danger" id="deleteEventBtn">삭제</button>
+          <span></span>
+          <button value="cancel" class="ghost">취소</button>
+          <button id="saveEventBtn" class="primary" value="default">저장</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog id="autoDialog" class="event-dialog">
+      <form method="dialog" id="autoForm">
+        <header class="dialog-head">
+          <h2>자동 배치</h2>
+          <button class="icon-btn" value="cancel" aria-label="닫기">×</button>
+        </header>
+        <p class="helper-text">하고 싶은 일을 한 줄에 하나씩 적으면 빈 시간에 자동으로 넣습니다. 시간은 괄호로 적을 수 있어요.</p>
+        <textarea id="autoInput" class="large-text" placeholder="수학 복습 2시간&#10;운동 1시간&#10;독서 30분"></textarea>
+        <footer class="dialog-actions">
+          <span></span>
+          <span></span>
+          <button value="cancel" class="ghost">취소</button>
+          <button id="runAutoPlanBtn" class="primary" value="default">배치하기</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog id="syncDialog" class="event-dialog">
+      <form method="dialog" id="syncForm">
+        <header class="dialog-head">
+          <h2>동기화 로그인</h2>
+          <button class="icon-btn" value="cancel" aria-label="닫기">×</button>
+        </header>
+        <p class="helper-text">이메일과 비밀번호로 로그인하면 여러 기기에서 같은 주간일정표를 사용할 수 있습니다.</p>
+        <div class="field">
+          <label for="syncEmail">이메일</label>
+          <input id="syncEmail" type="email" autocomplete="email" placeholder="name@example.com">
+        </div>
+        <div class="field">
+          <label for="syncPassword">비밀번호</label>
+          <input id="syncPassword" type="password" autocomplete="current-password" minlength="6" placeholder="6자 이상">
+        </div>
+        <p class="helper-text" id="syncMessage"></p>
+        <footer class="dialog-actions">
+          <button type="button" class="danger" id="signOutBtn">로그아웃</button>
+          <span></span>
+          <button type="button" class="ghost" id="signUpBtn">가입</button>
+          <button type="button" class="primary" id="signInBtn">로그인</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

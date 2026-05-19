@@ -1,0 +1,4 @@
+window.WEEKLY_PLANNER_SUPABASE = {
+  url: "https://pespqxjpwplltiginbjq.supabase.co",
+  anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBlc3BxeGpwd3BsbHRpZ2luYmpxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg3OTY2MTQsImV4cCI6MjA5NDM3MjYxNH0.aNQycfoOG1kpK6TfR7WZS3D1uZq3Mk4jonHC2Ac74Iw"
+};

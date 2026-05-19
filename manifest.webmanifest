@@ -1,0 +1,17 @@
+{
+  "name": "주간일정표",
+  "short_name": "주간일정표",
+  "description": "간단 보기와 시간표 보기를 지원하는 모바일 주간 플래너",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fbfaf7",
+  "theme_color": "#f7f3ec",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
